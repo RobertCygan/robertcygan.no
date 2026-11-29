@@ -20,6 +20,8 @@ body {
   display: grid;
   place-items: center;
 }
+video[hidden] { display: none !important; }
+.preview video { grid-area: 1 / 1; }
 video {
   display: block;
   width: 100%;

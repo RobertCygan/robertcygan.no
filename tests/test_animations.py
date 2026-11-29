@@ -66,9 +66,9 @@ class AnimationTests(unittest.TestCase):
             with self.subTest(project=stem):
                 self.page.goto(f'{self.folder}/{stem}.html',wait_until='load')
                 if stem in VIDEO_SIZES:
-                    video=self.page.locator('video')
-                    expect(video).to_be_visible()
-                    self.page.wait_for_function('document.querySelector("video").currentTime > 0.1')
+                    video=self.page.locator('video[data-animation-video]')
+                    expect(video).to_be_visible(timeout=10000)
+                    self.page.wait_for_function('document.querySelector("video[data-animation-video]").currentTime > 0.1')
                     metadata=video.evaluate('v=>({width:v.videoWidth,height:v.videoHeight,duration:v.duration,muted:v.muted,loop:v.loop,inline:v.playsInline,controls:v.controls,fit:getComputedStyle(v).objectFit})')
                     self.assertEqual((metadata['width'],metadata['height']),VIDEO_SIZES[stem])
                     self.assertGreater(metadata['duration'],10)
@@ -82,7 +82,7 @@ class AnimationTests(unittest.TestCase):
                 expect(self.page.locator('#motion')).to_have_attribute('aria-pressed','true')
                 frozen=self.page.evaluate('''async () => {
                     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-                    const video=document.querySelector('video');
+                    const video=document.querySelector('video[data-animation-video]');
                     const time=video?.currentTime;
                     const animations=document.getAnimations();
                     const times=animations.map(a=>a.currentTime);
@@ -102,7 +102,7 @@ class AnimationTests(unittest.TestCase):
                     expect(self.page.locator('#motion')).to_have_attribute('aria-pressed','false')
                     # Observe a complete loop; a failed seek must not masquerade as looping.
                     video.evaluate('v=>v.currentTime=v.duration-0.5')
-                    self.page.wait_for_function('document.querySelector("video").currentTime < 1',timeout=5000)
+                    self.page.wait_for_function('document.querySelector("video[data-animation-video]").currentTime < 1',timeout=5000)
                     expect(video).to_have_js_property('paused',False)
                 else:
                     self.assertTrue(self.page.evaluate("document.getAnimations().some(a=>a.playState==='running')"))
@@ -114,17 +114,17 @@ class AnimationTests(unittest.TestCase):
         for i in range(6):
             frame=frames.nth(i);frame.scroll_into_view_if_needed()
             content=frame.content_frame
-            expect(content.locator('video' if i<5 else 'svg').first).to_be_visible()
+            expect(content.locator('video[data-animation-video]' if i<5 else 'svg').first).to_be_visible(timeout=10000)
             expect(content.locator('.controls')).not_to_be_visible()
             if i<5:
-                expect(content.locator('video')).to_have_js_property('controls',False)
-                expect(content.locator('video')).to_have_js_property('paused',False)
-        expect(frames.first.content_frame.locator('video')).to_have_js_property('paused',True)
+                expect(content.locator('video[data-animation-video]')).to_have_js_property('controls',False)
+                expect(content.locator('video[data-animation-video]')).to_have_js_property('paused',False)
+        expect(frames.first.content_frame.locator('video[data-animation-video]')).to_have_js_property('paused',True)
         self.page.emulate_media(reduced_motion='reduce')
         self.page.goto(f'{self.folder}/flexit.html',wait_until='load')
         expect(self.page.locator('body')).to_have_class('is-paused')
         expect(self.page.locator('#motion')).to_have_attribute('aria-pressed','true')
-        expect(self.page.locator('video')).to_have_js_property('paused',True)
+        expect(self.page.locator('video[data-animation-video]')).to_have_js_property('paused',True)
         self.assertTrue(self.page.evaluate("document.getAnimations().every(a=>a.playState!=='running')"))
 
     def test_old_links_redirect_to_the_same_sources(self):
@@ -141,7 +141,7 @@ class AnimationTests(unittest.TestCase):
             with self.subTest(path=old):
                 self.page.goto(f'{self.site}/{old}',wait_until='load')
                 self.page.wait_for_url(f'**/animations/{stem}.html*')
-                expect(self.page.locator('video' if stem in VIDEO_SIZES else 'svg').first).to_be_visible()
+                expect(self.page.locator('video:visible' if stem in VIDEO_SIZES else 'svg').first).to_be_visible()
                 if 'embed=1' in old:expect(self.page.locator('.controls')).not_to_be_visible()
 
 if __name__=='__main__':unittest.main(verbosity=2)

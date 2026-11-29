@@ -5,14 +5,18 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>InvoiceFlowAI · Videopresentasjon</title>
     <link rel="stylesheet" href="shared/player.css" />
-    <link rel="stylesheet" href="shared/video.css" />
-    <script src="shared/player.js?v=4" defer></script>
+    <link rel="stylesheet" href="shared/video.css?v=2" />
+    <script src="shared/player.js?v=5" defer></script>
     <script src="invoiceflowai.js?v=3" defer></script>
   </head>
   <body>
     <main class="preview" id="preview" aria-label="InvoiceFlowAI">
-      <video data-animation-video data-preview-src="assets/previews/invoiceflow.mp4"  autoplay controls loop muted playsinline preload="metadata"
-        poster="assets/invoiceflow-poster.jpg" aria-label="InvoiceFlowAI · videopresentasjon">
+      <video data-animation-intro data-intro-src="assets/intros/invoiceflow.mp4" data-preview-src="assets/intros/previews/invoiceflow.mp4"
+        muted playsinline preload="metadata" poster="assets/intros/invoiceflow-poster.jpg" aria-label="InvoiceFlowAI · intro">
+        <a href="assets/intros/invoiceflow.mp4">Se InvoiceFlowAI-introen</a>
+      </video>
+      <video hidden data-animation-video data-preview-src="assets/previews/invoiceflow.mp4"  autoplay controls loop muted playsinline preload="metadata"
+        poster="assets/intros/invoiceflow-poster.jpg" aria-label="InvoiceFlowAI · videopresentasjon">
         <source data-full-src="assets/invoiceflow.mp4" type="video/mp4" />
         <a href="assets/invoiceflow.mp4">Last ned InvoiceFlowAI-presentasjonen</a>
       </video>

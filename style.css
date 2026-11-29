@@ -2658,6 +2658,8 @@ body.cert-modal-open { overflow: hidden; }
   .hero-title-gold { font-size:clamp(1.25rem,5.6vw,1.7rem); line-height:1.3; }
 }
 .app-tile-icon--flexit { width:72px;height:72px;background:white;object-fit:contain;border-color:#7a43cf; }
+.app-tile-icon--brand { width:72px;height:72px;padding:0;object-fit:contain;background:#080a0c; }
+.app-tile-icon--fx { background:#07131d; }
 @media (min-width:1101px) { #arbeidserfaring .work-grid--three { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 
 /* Full-width section backgrounds, with one shared content grid. */
