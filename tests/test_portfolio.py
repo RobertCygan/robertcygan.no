@@ -322,7 +322,7 @@ class PortfolioTests(unittest.TestCase):
         self.page.emulate_media(reduced_motion='no-preference')
         for address in [self.base+'/',(ROOT/'index.html').as_uri()]:
             self.page.goto(address,wait_until='domcontentloaded')
-            for project,filename in [('controliq','controllq.mp4'),('invoiceflow','invoiceflow.mp4'),('flexit','flexit-preview.mp4'),('eiendomsskatt','app-v3.mp4'),('fx-translator','fx-translator.mp4')]:
+            for project,filename in [('controliq','controllq.mp4'),('invoiceflow','invoiceflow.mp4'),('flexit','flexit-preview.mp4'),('eiendomsskatt','eiendomsskatt-promo.mp4'),('fx-translator','fx-translator.mp4')]:
                 with self.subTest(address=address,project=project):
                     tile=self.page.locator(f'[data-project="{project}"]')
                     tile.scroll_into_view_if_needed()
@@ -330,11 +330,47 @@ class PortfolioTests(unittest.TestCase):
                     video=frame.locator('video')
                     expect(video).to_have_js_property('paused',False)
                     self.assertTrue(video.evaluate('v=>v.currentSrc').endswith(filename))
+                    self.assertIn('/assets/previews/',video.evaluate('v=>v.currentSrc'))
                     self.assertTrue(video.evaluate('v=>v.muted && v.loop && v.playsInline'))
                     frame.wait_for_function('document.querySelector("video").currentTime > 0.1')
             self.page.locator('footer').scroll_into_view_if_needed()
             for project in ['controliq','invoiceflow','flexit','eiendomsskatt','fx-translator']:
                 expect(self.page.frame_locator(f'[data-project="{project}"] iframe').locator('video')).to_have_js_property('paused',True)
+
+    def test_background_stops_while_watching_projects(self):
+        self.page.add_init_script('''(() => {
+          window.heroDraws=0;
+          const clear=CanvasRenderingContext2D.prototype.clearRect;
+          CanvasRenderingContext2D.prototype.clearRect=function(...args){
+            if(this.canvas.id==='hero-particles')window.heroDraws++;
+            return clear.apply(this,args);
+          };
+        })();''')
+        self.page.emulate_media(reduced_motion='no-preference')
+        self.visit()
+        self.page.wait_for_function('window.heroDraws>1')
+        media=self.page.locator('[data-project="flexit"] .app-tile-media')
+        media.scroll_into_view_if_needed()
+        self.page.wait_for_timeout(100)
+        stopped=self.page.evaluate('window.heroDraws')
+        self.page.wait_for_timeout(250)
+        self.assertEqual(self.page.evaluate('window.heroDraws'),stopped)
+        video=self.page.frame_locator('[data-project="flexit"] iframe').locator('video')
+        expect(video).to_have_js_property('paused',False)
+        media.click()
+        expect(self.page.locator('#demo-modal')).to_be_visible()
+        for project in ['controliq','invoiceflow','flexit','eiendomsskatt','fx-translator']:
+            frame=self.page.locator(f'[data-project="{project}"] iframe').element_handle().content_frame()
+            if frame.locator('video').count():expect(frame.locator('video')).to_have_js_property('paused',True)
+        self.page.keyboard.press('Escape')
+        expect(video).to_have_js_property('paused',False)
+        self.page.locator('#hero').scroll_into_view_if_needed()
+        self.page.wait_for_function('previous=>window.heroDraws>previous',arg=stopped)
+        self.page.emulate_media(reduced_motion='reduce')
+        self.page.wait_for_timeout(100)
+        stopped=self.page.evaluate('window.heroDraws')
+        self.page.wait_for_timeout(250)
+        self.assertEqual(self.page.evaluate('window.heroDraws'),stopped)
 
     def test_motion_control_and_mobile_menu(self):
         self.visit()

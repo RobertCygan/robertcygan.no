@@ -19,8 +19,11 @@
         else svg.unpauseAnimations?.();
       });
       videos.forEach((video) => {
-        if (paused) video.pause();
-        else video.play().catch(() => { /* Native controls remain available if autoplay is blocked. */ });
+        if (paused) {
+          if (!video.paused) video.pause();
+        } else if (video.paused) {
+          video.play().catch(() => { /* Native controls remain available if autoplay is blocked. */ });
+        }
       });
       toggle.setAttribute("aria-pressed", String(manualPause));
       toggle.textContent = manualPause ? "Spill animasjon" : "Pause animasjon";
@@ -74,8 +77,13 @@
     const embedded = new URLSearchParams(location.search).get("embed") === "1";
     video.controls = !embedded && !video.hasAttribute("data-hide-native-controls");
     video.muted = true;
+    // Playback is coordinated with visibility; a late native autoplay must not
+    // override an earlier pause or the reduced-motion preference.
+    video.autoplay = false;
+    const fullSource = video.querySelector("source[data-full-src]");
+    const selectedSource = (embedded && video.dataset.previewSrc) || fullSource?.dataset.fullSrc;
+    if (selectedSource) video.src = selectedSource;
     if (embedded && video.dataset.previewSrc) {
-      video.src = video.dataset.previewSrc;
       video.poster = video.dataset.previewPoster || video.poster;
     }
     document.addEventListener("keydown", event => {
