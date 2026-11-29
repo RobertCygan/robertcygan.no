@@ -1,0 +1,16 @@
+<svg aria-label="fx Translator" fill="none" role="img" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+<g id="brL">
+<path d="M139.786,430.824 A124.000,198.000 0 0 1 139.786,81.176" stroke="#F2F5F8" stroke-linecap="round" stroke-width="54"></path>
+</g>
+<g id="brR">
+<path d="M372.214,81.176 A124.000,198.000 0 0 1 372.214,430.824" stroke="#F2F5F8" stroke-linecap="round" stroke-width="54"></path>
+</g>
+<g id="arrTop">
+<path d="M178.000,243.000 L300.054,243.000 L300.054,209.000 L178.000,209.000 A17.000,17.000 0 0 0 178.000,243.000 Z" fill="#1ECFBF"></path>
+<path d="M334.000,226.000 L290.480,254.560 L290.480,197.440 Z" fill="#1ECFBF"></path>
+</g>
+<g id="arrBot">
+<path d="M334.000,269.000 L211.946,269.000 L211.946,303.000 L334.000,303.000 A17.000,17.000 0 0 0 334.000,269.000 Z" fill="#1ECFBF"></path>
+<path d="M178.000,286.000 L221.520,257.440 L221.520,314.560 Z" fill="#1ECFBF"></path>
+</g>
+</svg>

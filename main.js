@@ -202,7 +202,8 @@
 (function initParallax() {
   const glow = document.querySelector(".hero-glow");
   const grid = document.querySelector(".hero-grid-bg");
-  if (!glow || !grid) return;
+  const hero = document.getElementById("hero");
+  if (!glow || !grid || !hero) return;
 
   let ticking = false;
   window.addEventListener(
@@ -210,7 +211,7 @@
     () => {
       if (ticking) return;
       requestAnimationFrame(() => {
-        const y = window.scrollY;
+        const y = Math.max(0, window.scrollY - hero.offsetTop);
         glow.style.transform = `translateY(${y * 0.28}px)`;
         grid.style.transform = `translateY(${y * 0.14}px)`;
         ticking = false;
@@ -281,6 +282,12 @@
   const canvas = document.getElementById("hero-particles");
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
+  const hero = canvas.closest("#hero");
+  if (!ctx || !hero) return;
+  const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
+  let visible = false;
+  let frame = 0;
+  let lastDraw = 0;
 
   // Gold / cream palette
   const COLORS = [
@@ -345,7 +352,7 @@
       const dxm = p.x - mouse.x;
       const dym = p.y - mouse.y;
       const dm = Math.sqrt(dxm * dxm + dym * dym);
-      if (dm < 100) {
+      if (dm > 0 && dm < 100) {
         p.x += (dxm / dm) * 0.8;
         p.y += (dym / dm) * 0.8;
       }
@@ -379,9 +386,32 @@
       ctx.fill();
     });
 
-    requestAnimationFrame(draw);
   }
 
+  // Stop the canvas entirely while the visitor is watching project videos.
+  function tick(now) {
+    frame = 0;
+    if (!visible || document.hidden || motionPreference.matches) return;
+    if (now - lastDraw >= 1000 / 30) {
+      draw();
+      lastDraw = now;
+    }
+    frame = requestAnimationFrame(tick);
+  }
+  function syncMotion() {
+    if (visible && !document.hidden && !motionPreference.matches) {
+      if (!frame) frame = requestAnimationFrame(tick);
+    } else {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
+  }
+  new IntersectionObserver(entries => {
+    visible = entries[0].intersectionRatio >= .15;
+    syncMotion();
+  }, { threshold: [0, .15] }).observe(hero);
+  document.addEventListener("visibilitychange", syncMotion);
+  motionPreference.addEventListener("change", syncMotion);
   draw();
 })();
 
@@ -803,7 +833,7 @@
   iframe.addEventListener("load", () => bindFrameEscape(iframe));
   // The video player can receive focus before its media finishes loading.
   window.addEventListener("message", event => {
-    if (event.origin === location.origin && event.source === iframe.contentWindow &&
+    if ((event.origin === location.origin || (location.protocol === "file:" && event.origin === "null")) && event.source === iframe.contentWindow &&
         event.data?.type === "portfolio-demo-close" && modal.open) closeDemo();
   });
   modal.addEventListener("close", () => {
@@ -844,9 +874,10 @@
   let paused = preference.matches;
   const frames = Array.from(document.querySelectorAll(".app-tile-media iframe"));
   const visible = new WeakMap();
+  const demo = document.getElementById("demo-modal");
   function sync(frame) {
-    const active = Boolean(visible.get(frame)) && !document.hidden;
-    frame.contentWindow?.postMessage({ type: "portfolio-motion", visible: active, paused }, location.origin);
+    const active = Boolean(visible.get(frame)) && !document.hidden && !demo?.open;
+    frame.contentWindow?.postMessage({ type: "portfolio-motion", visible: active, paused }, location.protocol === "file:" ? "*" : location.origin);
     try {
       const doc = frame.contentDocument;
       if (!doc?.body) return;
@@ -865,12 +896,19 @@
     frames.forEach(sync);
   };
   const observer = new IntersectionObserver(entries => {
-    entries.forEach(entry => { visible.set(entry.target, entry.isIntersecting); sync(entry.target); });
-  }, { threshold: .05 });
+    entries.forEach(entry => { visible.set(entry.target, entry.intersectionRatio >= .25); sync(entry.target); });
+  }, { threshold: [0, .25] });
+  // The player can be ready before video metadata completes the iframe load.
+  window.addEventListener("message", event => {
+    if ((event.origin !== location.origin && !(location.protocol === "file:" && event.origin === "null")) || event.data?.type !== "portfolio-motion-ready") return;
+    const frame = frames.find(item => item.contentWindow === event.source);
+    if (frame) sync(frame);
+  });
   frames.forEach(frame => { observer.observe(frame); frame.addEventListener("load", () => sync(frame)); });
   toggle.addEventListener("click", () => { paused = !paused; update(); });
   preference.addEventListener("change", () => { paused = preference.matches; update(); });
   document.addEventListener("visibilitychange", update);
+  if (demo) new MutationObserver(update).observe(demo, { attributes: true, attributeFilter: ["open"] });
   update();
 })();
 
