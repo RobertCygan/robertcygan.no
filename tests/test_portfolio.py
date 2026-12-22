@@ -15,6 +15,14 @@ from urllib.request import urlopen
 from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[1]
+PROJECT_VIDEOS = {
+    'FlexiT – Arbeidstidsregistrering': ('flexit-demo-full-1080x1080.mp4', 1080, 1080, 32),
+    'Utgiftsanalyse': ('fjordvik-utgiftsanalyse-2015-2026-1920x1080.mp4', 1920, 1080, 30),
+    'Eiendomsskatt · 2010–2026': ('fjordvik-eiendomsskatt-2010-2026-1920x1080.mp4', 1920, 1080, 30),
+    'Eiendomsskattekalkulator': ('fjordvik-eiendomsskattkalkulator-1920x1080.mp4', 1920, 1080, 35),
+    'FX Translator': ('fxtranslator-demo-1920x1080-v5.mp4', 1920, 1080, 30),
+    'InvoiceFlowAI': ('invoiceflowai-demo-1920x1080-v2.mp4', 1920, 1080, 32),
+}
 
 class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self, *_args):
@@ -111,33 +119,61 @@ class PortfolioTests(unittest.TestCase):
 
     def test_demos_open_and_close_with_keyboard(self):
         self.visit()
-        media = self.page.locator('.app-tile-media')
-        # Keep the enlarged iframe's media request pending: Escape must work
-        # before the iframe load event, once the video player is interactive.
-        pending=[]
-        self.page.route('**/animations/assets/flexit-demo-18s-square.mp4',lambda route: pending.append(route))
-        media.first.click()
-        video=self.page.frame_locator('#demo-modal-iframe').locator('video')
-        expect(video).to_be_visible()
-        expect(video).to_have_js_property('controls',True)
-        expect(self.page.frame_locator('#demo-modal-iframe').locator('#motion')).to_have_attribute('aria-pressed','true')
-        expect(self.page.locator('.app-tile').first.locator('.btn-app-primary')).to_have_attribute('href','flexit-lederpanel.html')
-        video.focus()
-        self.page.keyboard.press('Escape')
-        expect(self.page.locator('#demo-modal')).not_to_be_visible()
-        for route in pending:route.abort()
-        self.page.unroute('**/animations/assets/flexit-demo-18s-square.mp4')
-        for i in range(media.count()):
-            with self.subTest(tile=i):
-                media.nth(i).focus()
-                media.nth(i).press('Enter')
-                expect(self.page.locator('#demo-modal')).to_be_visible()
-                expect(self.page.locator('#demo-modal')).to_have_attribute('open', '')
-                frame = self.page.frame_locator('#demo-modal-iframe')
-                expect(frame.locator('body')).not_to_be_empty()
+        dialog = self.page.locator('#demo-modal')
+        video = dialog.locator('video')
+        frame = dialog.frame_locator('iframe')
+        links = self.page.locator('.app-tile-open')
+        expect(links).to_have_count(8)
+        for link in links.all():
+            with self.subTest(tile=link.get_attribute('aria-label')):
+                title = link.locator('xpath=ancestor::article').locator('h3').inner_text()
+                link.press('Enter')
+                expect(dialog).to_be_visible()
+                expect(dialog.locator('#demo-modal-title')).to_have_text(title)
+                if title in PROJECT_VIDEOS:
+                    filename, width, height, duration = PROJECT_VIDEOS[title]
+                    url = f'{self.base}/{filename}'
+                    expect(dialog.locator('#demo-modal-open')).to_have_attribute('href', url)
+                    expect(video).to_have_attribute('src', url)
+                    expect(video).to_be_visible()
+                    expect(video).to_have_js_property('controls', True)
+                    expect(video).to_have_js_property('paused', True)
+                    video.evaluate('video => video.play()')
+                    self.page.wait_for_function('document.querySelector("#demo-modal-video").currentTime > 0.1')
+                    metadata = video.evaluate('video => [video.videoWidth, video.videoHeight, video.duration, getComputedStyle(video).objectFit]')
+                    self.assertEqual(metadata, [width, height, duration, 'contain'])
+                    if title.startswith('FlexiT'):
+                        with self.page.expect_popup() as popup:
+                            dialog.locator('#demo-modal-open').click()
+                        expect(popup.value).to_have_url(url)
+                        popup.value.close()
+                    video.focus()
+                else:
+                    expect(frame.locator('svg').first).to_be_visible()
+                    frame.locator('#motion').focus()
                 self.page.keyboard.press('Escape')
-                expect(self.page.locator('#demo-modal')).not_to_be_visible()
-                expect(media.nth(i)).to_be_focused()
+                expect(dialog).not_to_be_visible()
+                expect(video).to_have_js_property('src', '')
+                expect(video).to_have_js_property('paused', True)
+                expect(link).to_be_focused()
+        expect(self.page.locator('.app-tile').first.locator('.btn-app-primary')).to_have_attribute('href', 'flexit-lederpanel.html')
+
+    def test_github_cards_keep_their_links_and_render_metadata_as_text(self):
+        self.page.route('**/repos/RobertCygan/crypto_ticker', lambda route: route.fulfill(json={
+            'name': 'Crypto <span>Ticker</span>',
+            'language': 'Python',
+            'stargazers_count': 5,
+            'forks_count': 2,
+            'html_url': 'https://example.com/',
+        }))
+        self.visit()
+        cards = self.page.locator('.gh-card')
+        expect(cards).to_have_count(3)
+        expect(cards.first.locator('.gh-card-name')).to_have_text('Crypto <span>Ticker</span>')
+        expect(cards.first.locator('.gh-card-stars')).to_have_text('5')
+        expect(cards.first.locator('.gh-card-link')).to_have_attribute('href', 'https://github.com/RobertCygan/crypto_ticker')
+        expect(cards.nth(1).locator('.gh-card-link')).to_have_attribute('href', 'https://github.com/RobertCygan/ofi_bybit')
+        expect(cards.nth(1).locator('.gh-card-meta')).not_to_be_visible()
 
     def test_certificate_tags_and_cards_render_real_pdfs(self):
         self.visit()
@@ -301,22 +337,34 @@ class PortfolioTests(unittest.TestCase):
 
     def test_motion_control_and_mobile_menu(self):
         self.visit()
-        expect(self.page.locator('#project-motion')).to_have_attribute('aria-pressed','true')
-        self.page.locator('#project-motion').click()
-        expect(self.page.locator('#project-motion')).to_have_attribute('aria-pressed','false')
-        self.page.locator('#project-motion').click()
-        self.page.locator('.app-tile-media').first.scroll_into_view_if_needed()
-        frame=self.page.frame_locator('.app-tile-media iframe').first
-        expect(frame.locator('body')).to_have_class('is-paused')
-        video=frame.locator('video')
-        expect(video).to_have_js_property('paused',True)
-        self.page.locator('#project-motion').click()
-        expect(video).to_have_js_property('paused',False)
-        self.page.wait_for_function('document.querySelector(".app-tile-media iframe").contentDocument.querySelector("video").currentTime > 0.1')
+        toggle = self.page.locator('#project-motion')
+        previews = self.page.locator('.app-tile-media video')
+        video = previews.first
+        expect(toggle).to_have_attribute('aria-pressed', 'true')
+        video.scroll_into_view_if_needed()
+        expect(video).to_have_js_property('src', '')
+        toggle.click()
+        expect(toggle).to_have_attribute('aria-pressed', 'false')
+        expect(video).to_have_js_property('paused', False)
+        expect(video).to_have_js_property('muted', True)
+        expect(video).to_have_js_property('loop', True)
+        expect(previews.last).to_have_js_property('src', '')
+        self.page.wait_for_function('document.querySelector(".app-tile-media video").currentTime > 0.1')
+
+        self.page.locator('.app-tile-open').first.click()
+        expect(video).to_have_js_property('paused', True)
+        self.page.keyboard.press('Escape')
+        expect(video).to_have_js_property('paused', False)
         self.page.locator('footer').scroll_into_view_if_needed()
-        expect(video).to_have_js_property('paused',True)
-        self.page.locator('.app-tile-media').first.scroll_into_view_if_needed()
-        expect(video).to_have_js_property('paused',False)
+        expect(video).to_have_js_property('paused', True)
+        video.scroll_into_view_if_needed()
+        expect(video).to_have_js_property('paused', False)
+        toggle.click()
+        expect(video).to_have_js_property('paused', True)
+
+        frame = self.page.frame_locator('.app-tile-media iframe').first
+        self.page.locator('.app-tile-media iframe').first.scroll_into_view_if_needed()
+        expect(frame.locator('body')).to_have_class('is-paused')
         self.page.set_viewport_size({'width':390,'height':844})
         self.page.locator('#hamburger').click()
         expect(self.page.locator('#hamburger')).to_have_attribute('aria-expanded','true')

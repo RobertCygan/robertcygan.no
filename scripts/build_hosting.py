@@ -11,7 +11,7 @@ output = args.output.resolve()
 if output.is_relative_to(ROOT):
     parser.error('Write the ZIP outside the repository to avoid packaging it recursively.')
 
-extensions = {'.html', '.css', '.js', '.pdf', '.png', '.webp', '.svg', '.apk', '.ico'}
+extensions = {'.html', '.css', '.js', '.pdf', '.png', '.webp', '.svg', '.apk', '.ico', '.mp4'}
 files = [p for p in ROOT.iterdir() if p.is_file() and p.suffix in extensions]
 for folder in ('assets', 'downloads', 'animations'):
     files.extend(p for p in (ROOT / folder).rglob('*') if p.is_file())
