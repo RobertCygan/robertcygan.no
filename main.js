@@ -56,7 +56,9 @@
 (function initSmoothScroll() {
   document.querySelectorAll('a[href^="#"]').forEach((a) => {
     a.addEventListener("click", function (e) {
-      const target = document.querySelector(this.getAttribute("href"));
+      const href = this.getAttribute("href");
+      if (!href?.startsWith("#")) return;
+      const target = document.getElementById(href.slice(1));
       if (!target) return;
       e.preventDefault();
 
@@ -69,7 +71,7 @@
       }
 
       const top = target.getBoundingClientRect().top + window.scrollY - 76;
-      window.scrollTo({ top, behavior: "smooth" });
+      window.scrollTo({ top, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     });
   });
 })();
@@ -682,31 +684,29 @@
     "Jupyter Notebook": "#DA5B0B", Shell: "#89e051",
   };
 
-  function buildCard(repo, data) {
-    const name = data ? data.name : repo.slug.split("/")[1];
-    const desc = repo.desc;
-    const lang = (data && data.language) ? data.language : "Python";
-    const stars = data ? data.stargazers_count : 0;
-    const forks = data ? data.forks_count : 0;
-    const url = data ? data.html_url : `https://github.com/${repo.slug}`;
-    const langColor = LANG_COLORS[lang] || "#C9A86A";
-
+  REPOS.forEach((repo) => {
+    const url = `https://github.com/${repo.slug}`;
     const card = document.createElement("div");
-    card.className = "gh-card tilt-card reveal";
+    card.className = "gh-card tilt-card reveal visible in-view";
     card.innerHTML = `
       <div class="gh-card-header">
         <i class="fab fa-github gh-card-icon"></i>
-        <span class="gh-card-lang" style="background:${langColor};color:${lang === 'JavaScript' ? '#111' : '#fff'}">${lang}</span>
+        <span class="gh-card-lang" hidden></span>
       </div>
-      <h3 class="gh-card-name">${name}</h3>
-      <p class="gh-card-desc">${desc}</p>
-      <div class="gh-card-meta">
-        <span><i class="fas fa-star"></i> ${stars}</span>
-        <span><i class="fas fa-code-fork"></i> ${forks}</span>
+      <h3 class="gh-card-name"></h3>
+      <p class="gh-card-desc"></p>
+      <div class="gh-card-meta" hidden>
+        <span><i class="fas fa-star" aria-hidden="true"></i><span class="gh-card-stars"></span></span>
+        <span><i class="fas fa-code-fork" aria-hidden="true"></i><span class="gh-card-forks"></span></span>
       </div>
-      <a href="${url}" target="_blank" rel="noopener" class="gh-card-link">
+      <a target="_blank" rel="noopener" class="gh-card-link">
         <i class="fas fa-arrow-up-right-from-square"></i> Åpne på GitHub
       </a>`;
+    const name = card.querySelector(".gh-card-name");
+    name.textContent = repo.slug.split("/")[1];
+    card.querySelector(".gh-card-desc").textContent = repo.desc;
+    card.querySelector(".gh-card-link").href = url;
+    grid.appendChild(card);
 
     card.addEventListener("click", (e) => {
       if (!e.target.closest(".gh-card-link")) {
@@ -714,50 +714,38 @@
       }
     });
 
-    return card;
-  }
+    if (!matchMedia("(pointer: coarse)").matches) {
+      const INTENSITY = 6;
+      card.addEventListener("mousemove", function (e) {
+        const rect = this.getBoundingClientRect();
+        const dx = (e.clientX - rect.left - rect.width / 2) / (rect.width / 2);
+        const dy = (e.clientY - rect.top - rect.height / 2) / (rect.height / 2);
+        this.style.transform = `perspective(800px) rotateX(${-dy * INTENSITY}deg) rotateY(${dx * INTENSITY}deg) scale(1.015)`;
+      });
+      card.addEventListener("mouseleave", function () {
+        this.style.transform = "";
+      });
+    }
 
-  REPOS.forEach((repo) => {
-    const placeholder = document.createElement("div");
-    placeholder.className = "gh-card gh-card--loading";
-    placeholder.innerHTML = `
-      <div class="gh-card-header">
-        <i class="fab fa-github gh-card-icon"></i>
-      </div>
-      <h3 class="gh-card-name">${repo.slug.split("/")[1]}</h3>
-      <p class="gh-card-desc"> </p>`;
-    grid.appendChild(placeholder);
-  });
-
-  REPOS.forEach((repo, idx) => {
     fetch(`https://api.github.com/repos/${repo.slug}`)
       .then((r) => r.ok ? r.json() : null)
-      .catch(() => null)
       .then((data) => {
-        const card = buildCard(repo, data);
-        const skeleton = grid.children[idx];
-        if (skeleton) grid.replaceChild(card, skeleton);
-        else grid.appendChild(card);
-
-        const isCoarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
-        if (!isCoarse) {
-          const INTENSITY = 6;
-          card.addEventListener("mousemove", function (e) {
-            const rect = this.getBoundingClientRect();
-            const dx = (e.clientX - rect.left - rect.width / 2) / (rect.width / 2);
-            const dy = (e.clientY - rect.top - rect.height / 2) / (rect.height / 2);
-            this.style.transform = `perspective(800px) rotateX(${-dy * INTENSITY}deg) rotateY(${dx * INTENSITY}deg) scale(1.015)`;
-          });
-          card.addEventListener("mouseleave", function () {
-            this.style.transform = "perspective(800px) rotateX(0deg) rotateY(0deg) scale(1)";
-          });
+        if (!data) return;
+        if (typeof data.name === "string" && data.name) name.textContent = data.name;
+        if (typeof data.language === "string" && data.language) {
+          const badge = card.querySelector(".gh-card-lang");
+          badge.textContent = data.language;
+          if (Object.hasOwn(LANG_COLORS, data.language)) badge.style.backgroundColor = LANG_COLORS[data.language];
+          if (["Python", "TypeScript"].includes(data.language)) badge.style.color = "#fff";
+          badge.hidden = false;
         }
-
-        requestAnimationFrame(() => {
-          card.classList.add("visible");
-          card.classList.add("in-view");
-        });
-      });
+        if (Number.isInteger(data.stargazers_count) && Number.isInteger(data.forks_count)) {
+          card.querySelector(".gh-card-stars").textContent = data.stargazers_count;
+          card.querySelector(".gh-card-forks").textContent = data.forks_count;
+          card.querySelector(".gh-card-meta").hidden = false;
+        }
+      })
+      .catch(() => { /* The project links are available without GitHub metadata. */ });
   });
 })();
 
@@ -766,111 +754,123 @@
 // ─────────────────────────────────────────────────────────────
 (function initAppTiles() {
   const modal = document.getElementById("demo-modal");
+  if (!modal) return;
   const iframe = document.getElementById("demo-modal-iframe");
+  const video = document.getElementById("demo-modal-video");
+  const videoError = document.getElementById("demo-modal-error");
   const titleEl = document.getElementById("demo-modal-title");
-  if (!modal || !iframe) return;
+  const openLink = document.getElementById("demo-modal-open");
+  const preference = matchMedia("(prefers-reduced-motion: reduce)");
+  let previousOverflow = "";
 
-  function openDemo(src, title) {
-    titleEl.textContent = title || "Demo";
-    iframe.src = src;
-    iframe.title = title || "Demo";
-    document.getElementById("demo-modal-open").href = src;
-    modal.classList.add("is-open");
-    modal.setAttribute("aria-hidden", "false");
-    document.body.style.overflow = "hidden";
-    modal.showModal();
-  }
   function closeDemo() {
     modal.close();
+    if (!video.hidden) {
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+    } else {
+      iframe.removeAttribute("src");
+    }
+    video.hidden = true;
+    videoError.hidden = true;
+    iframe.hidden = true;
+    document.body.style.overflow = previousOverflow;
   }
-  // Keyboard events inside a same-origin iframe do not bubble to the dialog.
-  function bindFrameEscape(frame) {
-    try {
-      const doc = frame.contentDocument;
-      if (!doc) return;
-      doc.addEventListener("keydown", event => {
-        if (event.key === "Escape" && modal.open) {
-          event.preventDefault();
-          closeDemo();
-        }
-      }, true);
-      doc.querySelectorAll("iframe").forEach(child => {
-        child.addEventListener("load", () => bindFrameEscape(child));
-        bindFrameEscape(child);
-      });
-    } catch { /* External frames retain their own keyboard handling. */ }
-  }
-  iframe.addEventListener("load", () => bindFrameEscape(iframe));
-  // The video player can receive focus before its media finishes loading.
-  window.addEventListener("message", event => {
-    if (event.origin === location.origin && event.source === iframe.contentWindow &&
-        event.data?.type === "portfolio-demo-close" && modal.open) closeDemo();
-  });
-  modal.addEventListener("close", () => {
-    modal.classList.remove("is-open");
-    modal.setAttribute("aria-hidden", "true");
-    iframe.src = "about:blank";
-    document.body.style.overflow = "";
-  });
 
-  document.querySelectorAll(".app-tile-media").forEach((media) => {
-    const tile = media.closest(".app-tile");
-    if (!tile) return;
-    const handler = (e) => {
-      e.preventDefault();
-      const src = tile.dataset.demo;
-      const title = tile.dataset.demoTitle || "Demo";
-      if (src) openDemo(src, title);
-    };
-    media.addEventListener("click", handler);
-    media.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") handler(e);
+  modal.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    closeDemo();
+  });
+  // Keyboard events inside a same-origin iframe do not bubble to the dialog.
+  iframe.addEventListener("load", () => {
+    if (iframe.hidden) return;
+    iframe.contentDocument?.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && modal.open) {
+        event.preventDefault();
+        closeDemo();
+      }
+    }, true);
+  });
+  video.addEventListener("error", () => {
+    if (modal.open && !video.hidden) videoError.hidden = false;
+  });
+  document.querySelectorAll(".app-tile-open").forEach((link) => {
+    link.addEventListener("click", (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || modal.open) return;
+      event.preventDefault();
+      const preview = link.parentElement.querySelector("video");
+      const title = link.closest(".app-tile").querySelector(".app-tile-name").textContent;
+      titleEl.textContent = title;
+      openLink.href = link.href;
+      video.hidden = !preview;
+      videoError.hidden = true;
+      iframe.hidden = Boolean(preview);
+      if (preview) {
+        video.poster = preview.poster;
+        video.muted = true;
+        video.src = link.href;
+      } else {
+        iframe.title = title;
+        iframe.src = link.href;
+      }
+      link.focus({ preventScroll: true });
+      modal.showModal();
+      previousOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      if (preview && !preference.matches) video.play().catch(() => { /* Playback can start from the controls. */ });
     });
   });
 
   modal.querySelectorAll("[data-demo-close]").forEach((el) => {
     el.addEventListener("click", closeDemo);
   });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && modal.classList.contains("is-open")) closeDemo();
-  });
 })();
 
-// Pause embedded presentations when offscreen, and give visitors a motion control.
+// Load video previews on demand and pause all previews when they are no longer visible.
 (function initProjectMotion() {
   const toggle = document.getElementById("project-motion");
   if (!toggle) return;
+  const modal = document.getElementById("demo-modal");
   const preference = matchMedia("(prefers-reduced-motion: reduce)");
-  let paused = preference.matches;
-  const frames = Array.from(document.querySelectorAll(".app-tile-media iframe"));
-  const visible = new WeakMap();
-  function sync(frame) {
-    const active = Boolean(visible.get(frame)) && !document.hidden;
-    frame.contentWindow?.postMessage({ type: "portfolio-motion", visible: active, paused }, location.origin);
-    try {
-      const doc = frame.contentDocument;
-      if (!doc?.body) return;
-      if (!doc.getElementById("portfolio-motion-style")) {
-        const style = doc.createElement("style");
-        style.id = "portfolio-motion-style";
-        style.textContent = "html[data-motion-paused] *, html[data-motion-paused] *::before, html[data-motion-paused] *::after { animation-play-state: paused !important; }";
-        doc.head.appendChild(style);
-      }
-      doc.documentElement.toggleAttribute("data-motion-paused", paused || !active);
-    } catch { /* An external demo can opt in via postMessage. */ }
+  let paused = preference.matches || Boolean(navigator.connection?.saveData);
+  const previews = document.querySelectorAll(".app-tile-media iframe, .app-tile-media video");
+  const visible = new WeakSet();
+
+  function sync(preview) {
+    const active = visible.has(preview) && !document.hidden && !modal.open;
+    if (preview instanceof HTMLIFrameElement) {
+      preview.contentWindow?.postMessage({ type: "portfolio-motion", visible: active, paused }, location.origin);
+      return;
+    }
+    if (!active || paused) {
+      preview.pause();
+      return;
+    }
+    if (!preview.hasAttribute("src")) preview.src = preview.parentElement.querySelector(".app-tile-open").href;
+    if (preview.paused) preview.play().catch(() => { /* The tile still opens the full player. */ });
   }
+  const syncPreviews = () => previews.forEach(sync);
   const update = () => {
     toggle.setAttribute("aria-pressed", String(paused));
-    toggle.textContent = paused ? "Spill animasjoner" : "Pause animasjoner";
-    frames.forEach(sync);
+    toggle.textContent = paused ? "Spill forhåndsvisninger" : "Pause forhåndsvisninger";
+    syncPreviews();
   };
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(entry => { visible.set(entry.target, entry.isIntersecting); sync(entry.target); });
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(({ target, intersectionRatio }) => {
+      if (intersectionRatio >= .05) visible.add(target);
+      else visible.delete(target);
+      sync(target);
+    });
   }, { threshold: .05 });
-  frames.forEach(frame => { observer.observe(frame); frame.addEventListener("load", () => sync(frame)); });
+  previews.forEach((preview) => {
+    observer.observe(preview);
+    if (preview instanceof HTMLIFrameElement) preview.addEventListener("load", () => sync(preview));
+  });
+  new MutationObserver(syncPreviews).observe(modal, { attributes: true, attributeFilter: ["open"] });
   toggle.addEventListener("click", () => { paused = !paused; update(); });
-  preference.addEventListener("change", () => { paused = preference.matches; update(); });
-  document.addEventListener("visibilitychange", update);
+  preference.addEventListener("change", () => { paused = preference.matches || Boolean(navigator.connection?.saveData); update(); });
+  document.addEventListener("visibilitychange", syncPreviews);
   update();
 })();
 

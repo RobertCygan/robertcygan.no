@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="assets/fonts.css">
   <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
 
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 
 <body>
@@ -670,63 +670,91 @@
       <div class="section-eyebrow reveal"><span>05 / Prosjekter</span></div>
       <h2 class="section-title reveal">GitHub Prosjekter</h2>
       <p class="section-lead reveal">
-        Digitale verktøy for arbeidstid, kommunal økonomi og fakturaflyt. Utforsk interaktive demonstrasjoner, animasjoner og åpne prosjekter.
+        Se videoer og prøv interaktive demoer for arbeidstid, kommunal økonomi, fakturaflyt og regneark.
       </p>
     </div>
 
-    <!-- ▼ FEATURED APPS / AUTOMATISERINGER ─ klikk demo for å forstørre ▼ -->
-    <div class="project-controls"><span>Fra idé til praktisk verktøy</span><button type="button" id="project-motion" aria-pressed="false">Pause animasjoner</button></div>
+    <div class="project-controls"><button type="button" id="project-motion" aria-pressed="false">Pause forhåndsvisninger</button></div>
     <div class="app-grid">
 
-      <article class="app-tile reveal" data-demo="animations/flexit.html?v=2" data-demo-title="FlexiT – Arbeidstidsregistrering">
+      <article class="app-tile reveal">
         <span class="app-tile-tag">Prototype</span>
-        <div class="app-tile-media" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Åpne FlexiT – arbeidstidsregistrering">
-          <iframe src="animations/flexit.html?embed=1&amp;v=2" loading="lazy" title="FlexiT – Arbeidstidsregistrering · videopresentasjon" tabindex="-1"></iframe>
-          <span class="app-tile-expand-hint"><i class="fas fa-expand"></i> Se video</span>
+        <div class="app-tile-media">
+          <video muted loop playsinline preload="none" poster="assets/project-posters/flexit.webp" aria-hidden="true"></video>
+          <a class="app-tile-open" href="flexit-demo-full-1080x1080.mp4" aria-haspopup="dialog" aria-label="Se video – FlexiT – Arbeidstidsregistrering">
+            <span class="app-tile-expand-hint"><i class="fas fa-play" aria-hidden="true"></i> Se video</span>
+          </a>
         </div>
         <div class="app-tile-body">
           <div class="app-tile-head"><img src="assets/flexit-logo.png" alt="FlexiT" class="app-tile-icon app-tile-icon--flexit"><div class="app-tile-titles"><h3 class="app-tile-name">FlexiT <em>– Arbeidstidsregistrering</em></h3><p class="app-tile-sub">Fra ansattapp til lederpanel</p></div></div>
           <p class="app-tile-desc">Fra registrering av arbeidstid til en samlet månedsoversikt. Utforsk kalender, fleksitid, fravær og godkjenning i et interaktivt lederpanel med oppdiktede data.</p>
           <div class="app-tile-tech"><span>Arbeidstid</span><span>Kalender</span><span>Godkjenning</span></div>
-          <div class="app-tile-cta"><a class="btn-app-primary" href="flexit-lederpanel.html" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square"></i> Prøv lederpanelet</a><a class="btn-app-ghost" href="animations/flexit.html" target="_blank" rel="noopener">Se animasjon</a></div>
+          <div class="app-tile-cta"><a class="btn-app-primary" href="flexit-lederpanel.html" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square"></i> Prøv lederpanelet</a></div>
         </div>
       </article>
 
-      <article class="app-tile reveal" data-demo="utgiftsanalyse.html" data-demo-title="Utgiftsanalyse">
+      <article class="app-tile reveal">
         <span class="app-tile-tag">Simulasjon</span>
-        <div class="app-tile-media" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Åpne Utgiftsanalyse">
-          <iframe src="animations/utgiftsanalyse.html?embed=1" loading="lazy" title="Utgiftsanalyse · animert presentasjon" tabindex="-1"></iframe>
-          <span class="app-tile-expand-hint"><i class="fas fa-expand"></i> Åpne demo</span>
+        <div class="app-tile-media">
+          <video muted loop playsinline preload="none" poster="assets/project-posters/utgiftsanalyse.webp" aria-hidden="true"></video>
+          <a class="app-tile-open" href="fjordvik-utgiftsanalyse-2015-2026-1920x1080.mp4" aria-haspopup="dialog" aria-label="Se video – Utgiftsanalyse">
+            <span class="app-tile-expand-hint"><i class="fas fa-play" aria-hidden="true"></i> Se video</span>
+          </a>
         </div>
         <div class="app-tile-body">
-          <div class="app-tile-head"><div class="app-tile-icon app-tile-icon--mono"><i class="fas fa-chart-column" aria-hidden="true"></i></div><div class="app-tile-titles"><h3 class="app-tile-name">Utgiftsanalyse</h3><p class="app-tile-sub">Kommunesimulering · 2016–2025</p></div></div>
-          <p class="app-tile-desc">Se hvordan fakturagrunnlag blir til beslutningsstøtte. Filtrer utgifter etter år og tjenesteområde, sammenlign leverandører og eksporter fakturalinjer. Alle data er syntetiske.</p>
+          <div class="app-tile-head"><div class="app-tile-icon app-tile-icon--mono"><i class="fas fa-chart-column" aria-hidden="true"></i></div><div class="app-tile-titles"><h3 class="app-tile-name">Utgiftsanalyse</h3><p class="app-tile-sub">Fjordvik · 2015–2026</p></div></div>
+          <p class="app-tile-desc">Se hvordan den fiktive kommunen Fjordvik analyserer utgifter. I den interaktive demoen kan du filtrere perioden 2016–2025, sammenligne leverandører og eksportere fakturalinjer.</p>
           <div class="app-tile-tech"><span>Økonomianalyse</span><span>Dashboard</span><span>CSV</span></div>
-          <div class="app-tile-cta"><a class="btn-app-primary" href="utgiftsanalyse.html" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square"></i> Utforsk analysen</a><a class="btn-app-ghost" href="animations/utgiftsanalyse.html" target="_blank" rel="noopener">Se animasjon</a></div>
+          <div class="app-tile-cta"><a class="btn-app-primary" href="utgiftsanalyse.html" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square"></i> Utforsk analysen</a></div>
         </div>
       </article>
 
-      <article class="app-tile reveal" data-demo="eiendomsskatt-simulasjon-2010-2026.html" data-demo-title="Eiendomsskatt · 2010–2026">
+      <article class="app-tile reveal">
         <span class="app-tile-tag">Simulasjon</span>
-        <div class="app-tile-media" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Åpne Eiendomsskatt · 2010–2026">
-          <iframe src="animations/eiendomsskatt-analyse.html?embed=1" loading="lazy" title="Eiendomsskatt · 2010–2026 · animert presentasjon" tabindex="-1"></iframe>
-          <span class="app-tile-expand-hint"><i class="fas fa-expand"></i> Åpne demo</span>
+        <div class="app-tile-media">
+          <video muted loop playsinline preload="none" poster="assets/project-posters/eiendomsskatt.webp" aria-hidden="true"></video>
+          <a class="app-tile-open" href="fjordvik-eiendomsskatt-2010-2026-1920x1080.mp4" aria-haspopup="dialog" aria-label="Se video – Eiendomsskatt · 2010–2026">
+            <span class="app-tile-expand-hint"><i class="fas fa-play" aria-hidden="true"></i> Se video</span>
+          </a>
         </div>
         <div class="app-tile-body">
           <div class="app-tile-head"><div class="app-tile-icon app-tile-icon--mono"><i class="fas fa-map-location-dot" aria-hidden="true"></i></div><div class="app-tile-titles"><h3 class="app-tile-name">Eiendomsskatt · 2010–2026</h3><p class="app-tile-sub">Fiktiv kommune · Interaktive scenarioer</p></div></div>
           <p class="app-tile-desc">Utforsk utviklingen i eiendomsskatt gjennom 17 år. Velg en fiktiv grunnkrets, filtrer fritak og juster promillesatsen for å se hvordan skatteinntekten endrer seg.</p>
           <div class="app-tile-tech"><span>Eiendomsskatt</span><span>Tidslinje</span><span>Scenarioanalyse</span></div>
-          <div class="app-tile-cta"><a class="btn-app-primary" href="eiendomsskatt-simulasjon-2010-2026.html" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square"></i> Prøv simuleringen</a><a class="btn-app-ghost" href="animations/eiendomsskatt-analyse.html" target="_blank" rel="noopener">Se animasjon</a></div>
+          <div class="app-tile-cta"><a class="btn-app-primary" href="eiendomsskatt-simulasjon-2010-2026.html" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square"></i> Prøv simuleringen</a></div>
         </div>
       </article>
 
 
+      <article class="app-tile reveal">
+        <span class="app-tile-tag">Simulasjon</span>
+        <div class="app-tile-media">
+          <video muted loop playsinline preload="none" poster="assets/project-posters/eiendomsskattkalkulator.webp" aria-hidden="true"></video>
+          <a class="app-tile-open" href="fjordvik-eiendomsskattkalkulator-1920x1080.mp4" aria-haspopup="dialog" aria-label="Se video – Eiendomsskattekalkulator">
+            <span class="app-tile-expand-hint"><i class="fas fa-play" aria-hidden="true"></i> Se video</span>
+          </a>
+        </div>
+        <div class="app-tile-body">
+          <div class="app-tile-head">
+            <div class="app-tile-icon app-tile-icon--mono"><i class="fas fa-calculator" aria-hidden="true"></i></div>
+            <div class="app-tile-titles">
+              <h3 class="app-tile-name">Eiendomsskattekalkulator</h3>
+              <p class="app-tile-sub">Fjordvik · Veiledet beregning</p>
+            </div>
+          </div>
+          <p class="app-tile-desc">Se hvordan bygningstype, areal, tomt og sone brukes til å beregne et anslag for eiendomsskatt i den fiktive kommunen Fjordvik.</p>
+          <div class="app-tile-tech"><span>Eiendomsskatt</span><span>Kalkulator</span></div>
+        </div>
+      </article>
+
       <!-- ── E-Skatt Assistent ── -->
-      <article class="app-tile reveal" data-demo="animations/e-skatt-assistent.html" data-demo-title="E-Skatt Assistent">
+      <article class="app-tile reveal">
         <span class="app-tile-tag app-tile-tag--download"><i class="fas fa-download"></i> Last ned</span>
-        <div class="app-tile-media" role="button" tabindex="0" aria-label="Forstørr demo">
-          <iframe src="animations/e-skatt-assistent.html?embed=1" loading="lazy" title="E-Skatt Assistent demo" tabindex="-1"></iframe>
-          <span class="app-tile-expand-hint"><i class="fas fa-expand"></i> Klikk for å forstørre</span>
+        <div class="app-tile-media">
+          <iframe src="animations/e-skatt-assistent.html?embed=1" loading="lazy" title="E-Skatt Assistent demo" tabindex="-1" aria-hidden="true" inert></iframe>
+          <a class="app-tile-open" href="animations/e-skatt-assistent.html" aria-haspopup="dialog" aria-label="Åpne demo – E-Skatt Assistent">
+            <span class="app-tile-expand-hint"><i class="fas fa-expand" aria-hidden="true"></i> Åpne demo</span>
+          </a>
         </div>
         <div class="app-tile-body">
           <div class="app-tile-head">
@@ -764,11 +792,13 @@
       </article>
 
       <!-- ── FAKASS ── -->
-      <article class="app-tile reveal" data-demo="animations/fakass.html" data-demo-title="FAKASS · Faktura → PowerOffice">
+      <article class="app-tile reveal">
         <span class="app-tile-tag"><i class="fas fa-rocket"></i> Til salgs</span>
-        <div class="app-tile-media" role="button" tabindex="0" aria-label="Forstørr demo">
-          <iframe src="animations/fakass.html?embed=1" loading="lazy" title="FAKASS demo" tabindex="-1"></iframe>
-          <span class="app-tile-expand-hint"><i class="fas fa-expand"></i> Klikk for å forstørre</span>
+        <div class="app-tile-media">
+          <iframe src="animations/fakass.html?embed=1" loading="lazy" title="FAKASS demo" tabindex="-1" aria-hidden="true" inert></iframe>
+          <a class="app-tile-open" href="animations/fakass.html" aria-haspopup="dialog" aria-label="Åpne demo – FAKASS">
+            <span class="app-tile-expand-hint"><i class="fas fa-expand" aria-hidden="true"></i> Åpne demo</span>
+          </a>
         </div>
         <div class="app-tile-body">
           <div class="app-tile-head">
@@ -798,15 +828,37 @@
       </article>
 
 
-      <article class="app-tile reveal" data-demo="invoiceflowai.html" data-demo-title="InvoiceFlowAI">
+      <article class="app-tile reveal">
+        <div class="app-tile-media">
+          <video muted loop playsinline preload="none" poster="assets/project-posters/fxtranslator.webp" aria-hidden="true"></video>
+          <a class="app-tile-open" href="fxtranslator-demo-1920x1080-v5.mp4" aria-haspopup="dialog" aria-label="Se video – FX Translator">
+            <span class="app-tile-expand-hint"><i class="fas fa-play" aria-hidden="true"></i> Se video</span>
+          </a>
+        </div>
+        <div class="app-tile-body">
+          <div class="app-tile-head">
+            <div class="app-tile-icon app-tile-icon--mono"><i class="fas fa-language" aria-hidden="true"></i></div>
+            <div class="app-tile-titles">
+              <h3 class="app-tile-name">FX Translator</h3>
+              <p class="app-tile-sub">Excel · Norsk, polsk og engelsk</p>
+            </div>
+          </div>
+          <p class="app-tile-desc">Se hvordan Excel-funksjoner og formler oversettes mellom norsk, polsk og engelsk, med syntaks og eksempler på hvert språk.</p>
+          <div class="app-tile-tech"><span>Excel</span><span>Formler</span><span>Oversettelse</span></div>
+        </div>
+      </article>
+
+      <article class="app-tile reveal">
         <span class="app-tile-tag">Windows · 64-bit</span>
-        <div class="app-tile-media" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Åpne InvoiceFlowAI">
-          <iframe src="animations/invoiceflowai.html?embed=1" loading="lazy" title="InvoiceFlowAI · animert presentasjon" tabindex="-1"></iframe>
-          <span class="app-tile-expand-hint"><i class="fas fa-expand"></i> Åpne demo</span>
+        <div class="app-tile-media">
+          <video muted loop playsinline preload="none" poster="assets/project-posters/invoiceflowai.webp" aria-hidden="true"></video>
+          <a class="app-tile-open" href="invoiceflowai-demo-1920x1080-v2.mp4" aria-haspopup="dialog" aria-label="Se video – InvoiceFlowAI">
+            <span class="app-tile-expand-hint"><i class="fas fa-play" aria-hidden="true"></i> Se video</span>
+          </a>
         </div>
         <div class="app-tile-body">
           <div class="app-tile-head"><div class="app-tile-icon app-tile-icon--mono"><i class="fas fa-file-invoice" aria-hidden="true"></i></div><div class="app-tile-titles"><h3 class="app-tile-name">InvoiceFlowAI</h3><p class="app-tile-sub">Fakturaarbeid · Windows</p></div></div>
-          <p class="app-tile-desc">Et Windows-program for fakturaarbeid. Den animerte konseptvisningen illustrerer import, analyse og kontroll av fakturadata. Last ned programmet og utforsk det på din egen Windows-maskin.</p>
+          <p class="app-tile-desc">Et Windows-program for fakturaarbeid. Videoen viser flyten fra import til gjennomgang av fakturaer. Last ned programmet for å prøve det på din egen Windows-maskin.</p>
           <div class="app-tile-tech"><span>Windows</span><span>Faktura</span><span>AI</span></div>
           <div class="app-tile-cta"><a class="btn-app-primary" href="downloads/InvoiceFlowAI.exe" download="InvoiceFlowAI.exe"><i class="fas fa-download"></i> Last ned for Windows</a><a class="btn-app-ghost" href="invoiceflowai.html" target="_blank" rel="noopener">Om programmet</a></div>
         </div>
@@ -823,17 +875,19 @@
     </div>
 
     <!-- ── Modal: Demo expand ── -->
-    <dialog class="demo-modal" id="demo-modal" aria-labelledby="demo-modal-title" aria-hidden="true">
+    <dialog class="demo-modal" id="demo-modal" aria-labelledby="demo-modal-title">
       <div class="demo-modal-backdrop" data-demo-close></div>
       <div class="demo-modal-frame">
         <div class="demo-modal-head">
           <span class="demo-modal-title" id="demo-modal-title">Demo</span>
-          <a class="demo-modal-open" id="demo-modal-open" href="#" target="_blank" rel="noopener">Åpne i ny fane ↗</a>
+          <a class="demo-modal-open" id="demo-modal-open" href="#" target="_blank" rel="noopener">Åpne i ny fane</a>
           <button type="button" class="demo-modal-close" data-demo-close aria-label="Lukk" autofocus>
             <i class="fas fa-times"></i>
           </button>
         </div>
-        <iframe class="demo-modal-iframe" id="demo-modal-iframe" src="about:blank" title="Demo expanded"></iframe>
+        <p class="demo-modal-error" id="demo-modal-error" role="status" hidden>Videoen kunne ikke spilles av. Prøv å åpne den i en ny fane.</p>
+        <video class="demo-modal-video" id="demo-modal-video" controls muted playsinline preload="none" aria-labelledby="demo-modal-title" hidden></video>
+        <iframe class="demo-modal-iframe" id="demo-modal-iframe" title="Prosjektdemo" hidden></iframe>
       </div>
     </dialog>
 
@@ -970,7 +1024,7 @@
     </div>
   </footer>
 
-  <script src="main.js?v=6"></script>
+  <script src="main.js?v=7"></script>
   <script type="module" src="assets/certificate-viewer.js?v=5"></script>
 </body>
 
